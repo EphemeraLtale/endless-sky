@@ -1,0 +1,93 @@
+# The Missing Minute -- an original Dirt Belt courier story.
+# "TMM: custody" records the player's instruction at Tundra: 1 public, 2 sealed.
+
+mission "TMM: Recorder run"
+	name "The Missing Minute: A drowned recorder"
+	job
+	repeat
+	description `Take the floodgate recorder from New Boston to the dome workshop on Tundra in Cebalrai, then return it to New Boston. The dock crew pays <payment> for the round trip.`
+	source "New Boston"
+	stopover "Tundra"
+	destination "New Boston"
+	cargo "floodgate recorder and cradle" 1
+	to offer
+		not "TMM: Recorder run: active"
+		not "TMM: Recorder run: done"
+	on accept
+		clear "TMM: custody"
+		dialog `A woman in a wet mill apron wheels a recorder onto your ramp. Mud fills the little groove where the lid meets the case. A strip of tape on it reads 06:12.`
+			`	"When the levee broke, six of us wound the freight gate shut by hand," says Mara, the night foreman. "Payroll says we left our stations for a whole minute. Funny thing to lose in a flood. Tundra built the reader. Get them to play it back."`
+	on stopover
+		conversation
+			`In the Tundra workshop, a mechanic hangs the tape over a warm pipe. When it finally feeds through the reader, the gatehouse clock jumps from 06:12 to 06:13. The reel keeps turning. Two needles still move.`
+			choice
+				`Listen to the voice channel.`
+					goto voice
+				`Listen to the motor channel.`
+					goto motor
+			label voice
+			`Someone says, "If you can hear your own name, pull." Six names follow, barely audible over a ratchet clicking. Long after the clock stops, somebody is still counting turns.`
+				goto finding
+			label motor
+			`A rising whine cuts off cleanly. Then comes a slower rhythm: six short pulls, a pause, six more. The mechanic turns the reel against the teeth of a bench ratchet. The sounds match.`
+			label finding
+			`The motor and the clock shared a fuse. When it blew, the clock stopped and the crew went to the handwheel. The recorder kept running on its own spring. Those six people closed the gate while their time clock was dead.`
+			`Mara joins the workshop call. "A public filing gets the pay ruling struck off. But the relief desk keeps its case files sealed. Two of our temps have good reasons to keep their voices off the hiring wires." She sets two signed dispatch slips on camera. The recorder can be certified for either office, once.`
+			choice
+				`File the signed recording publicly. Anyone can check the ruling and the names.`
+					goto public
+				`Seal the voices for the crew's relief fund. Release only the timing trace.`
+					goto sealed
+			label public
+			action
+				"TMM: custody" = 1
+			`The mechanic seals the original under a clear cover and stamps the public docket slip. "New Austria keeps the regional ledger. Take this back to Mara first; she'll put the filing run on the board."`
+				goto packed
+			label sealed
+			action
+				"TMM: custody" = 2
+			`The mechanic prints the motor trace and locks the voice reel in a metal tin. Only the relief desk on New Greenland has the other key. "Back to Mara first," she says. "She'll book the final leg."`
+			label packed
+			`The crate goes back into its cradle. This time the mechanic marks the lid 06:12-06:13.`
+	on complete
+		payment 9000
+		log `The recorder at New Boston's freight gate ran on a spring. Its clock lost power while six workers closed the gate by hand. I returned the recovered minute to Mara.`
+		dialog `Mara slides the wet label off the lid and puts it in her pay book. She pays <payment> and posts the final delivery under "The Missing Minute" on New Boston's Job Board.`
+
+mission "TMM: Public copy"
+	name "The Missing Minute: The open ledger"
+	job
+	repeat
+	description `Deliver the certified voice reel to the regional claims clerk on New Austria in Menkent. The office pays <payment> for a public filing.`
+	source "New Boston"
+	destination "New Austria"
+	cargo "certified gate recorder" 1
+	to offer
+		has "TMM: Recorder run: done"
+		"TMM: custody" == 1
+		not "TMM: Public copy: active"
+		not "TMM: Public copy: done"
+	on complete
+		payment 18000
+		log "Dirt Belt" "The Missing Minute" `The New Austria claims desk published six names and overturned New Boston's wage ruling. Future shifts can cite the case; the original recording is public.`
+		dialog `The claims clerk on New Austria gives the bench ratchet a turn during the hearing. After the sixth click, she voids the ruling and signs a back-pay order for all six workers. The public ledger now includes the sound file, the crew list, and a ruling that any other mill can cite.`
+			`	As your <payment> clears, a reply from Mara comes in. "The apprentices are already passing the docket number around." A second line follows. "I've given the two temps my number. They can put me down as a reference."`
+
+mission "TMM: Sealed copy"
+	name "The Missing Minute: A tin with two keys"
+	job
+	repeat
+	description `Carry the sealed voice reel and the public timing trace to the relief desk on New Greenland in Arcturus. The fund can pay <payment>.`
+	source "New Boston"
+	destination "New Greenland"
+	cargo "sealed voice reel and trace" 1
+	to offer
+		has "TMM: Recorder run: done"
+		"TMM: custody" == 2
+		not "TMM: Sealed copy: active"
+		not "TMM: Sealed copy: done"
+	on complete
+		payment 12000
+		log "Dirt Belt" "The Missing Minute" `The New Greenland relief desk covered six lost shifts and sealed the voice reel. New Boston rewired its gate clock using an anonymous motor trace. The wage ruling remains on the books.`
+		dialog `At a desk between two stacks of winter coats, the relief steward opens the tin with the key she wears inside her coat. She issues six private wage vouchers, transfers <payment> to you, and returns the voice reel to the locked tin.`
+			`	A message from Mara arrives before you leave. It's a picture of the gatehouse clock on its own fuse. "The electricians only needed the motor trace. Payroll still won't amend the old ruling, but the six got paid. Nobody had to explain a name."`
